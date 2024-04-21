@@ -1,0 +1,162 @@
+[
+  {
+    "id": "q001",
+    "question": "How do I implement rate limiting in FastAPI using Redis?",
+    "expected_answer": "You can implement rate limiting in FastAPI using Redis with a token bucket or sliding window algorithm. Store request counts per API key in Redis with TTL equal to your window size. Use middleware to check the count before each request and return 429 if exceeded.",
+    "relevant_keywords": ["rate limiting", "Redis", "FastAPI", "middleware", "token bucket", "429"],
+    "category": "backend",
+    "difficulty": "medium"
+  },
+  {
+    "id": "q002",
+    "question": "What is the difference between cosine similarity and dot product for vector search?",
+    "expected_answer": "Cosine similarity measures the angle between vectors (normalized dot product), making it scale-invariant and ideal for comparing document embeddings regardless of length. Dot product measures the product of magnitudes and direction, which is equivalent to cosine similarity when vectors are L2-normalized.",
+    "relevant_keywords": ["cosine similarity", "dot product", "vector search", "embeddings", "normalization"],
+    "category": "ml",
+    "difficulty": "medium"
+  },
+  {
+    "id": "q003",
+    "question": "How do I use LangGraph to create a ReAct agent with tool calling?",
+    "expected_answer": "LangGraph ReAct agents use a StateGraph with nodes for reasoning and tool execution. Define a state TypedDict, add nodes for the LLM call and tool dispatch, and use conditional edges to route between thinking and tool execution based on whether tool calls are present in the output.",
+    "relevant_keywords": ["LangGraph", "ReAct", "StateGraph", "tool calling", "agent", "conditional edges"],
+    "category": "ai",
+    "difficulty": "hard"
+  },
+  {
+    "id": "q004",
+    "question": "What are the token limits for text-embedding-3-small?",
+    "expected_answer": "text-embedding-3-small has a maximum input of 8191 tokens and produces embeddings of 1536 dimensions by default (reducible via the dimensions parameter). It is more efficient than text-embedding-ada-002 with better performance per dollar.",
+    "relevant_keywords": ["text-embedding-3-small", "token limit", "dimensions", "OpenAI", "1536"],
+    "category": "ai",
+    "difficulty": "easy"
+  },
+  {
+    "id": "q005",
+    "question": "How does Pinecone serverless differ from pod-based deployment?",
+    "expected_answer": "Pinecone serverless uses a decoupled storage and compute architecture that scales automatically without pre-provisioning pods. It charges per query and storage usage rather than fixed pod costs. Serverless is better for variable workloads, while pods offer predictable latency at scale.",
+    "relevant_keywords": ["Pinecone", "serverless", "pod-based", "vector database", "scaling"],
+    "category": "infrastructure",
+    "difficulty": "medium"
+  },
+  {
+    "id": "q006",
+    "question": "How do I implement exponential backoff in Python for API calls?",
+    "expected_answer": "Use a loop with sleep delays that double each retry: wait = base * (2 ** attempt). Catch specific retryable exceptions (RateLimitError, ConnectionError), set a max retry count, and optionally add jitter (random * wait) to avoid thundering herd. Libraries like tenacity or backoff can automate this.",
+    "relevant_keywords": ["exponential backoff", "retry", "rate limit", "backoff", "tenacity"],
+    "category": "backend",
+    "difficulty": "easy"
+  },
+  {
+    "id": "q007",
+    "question": "What is the RAGAS framework and how does it evaluate RAG pipelines?",
+    "expected_answer": "RAGAS (Retrieval Augmented Generation Assessment) measures RAG quality across four metrics: faithfulness (does the answer contradict the context?), answer relevance (is the answer relevant to the question?), context precision (are the retrieved chunks useful?), and context recall (is all relevant info retrieved?).",
+    "relevant_keywords": ["RAGAS", "faithfulness", "answer relevance", "context precision", "RAG evaluation"],
+    "category": "ai",
+    "difficulty": "medium"
+  },
+  {
+    "id": "q008",
+    "question": "How do I deploy a FastAPI application to AWS ECS Fargate?",
+    "expected_answer": "Package the app in a Docker image, push to ECR, create an ECS task definition specifying CPU/memory and the ECR image URI, create an ECS service with Fargate launch type, and optionally add an ALB for traffic distribution. Configure environment variables as ECS secrets.",
+    "relevant_keywords": ["ECS", "Fargate", "FastAPI", "Docker", "ECR", "ALB", "AWS"],
+    "category": "infrastructure",
+    "difficulty": "medium"
+  },
+  {
+    "id": "q009",
+    "question": "What is prompt caching in the Anthropic Claude API?",
+    "expected_answer": "Prompt caching allows reusing a previously computed prefix context (system prompt or large context) across API calls. Mark static content with cache_control: {type: ephemeral}. Cached tokens cost 10% of input token price on cache hit. Cache lasts approximately 5 minutes.",
+    "relevant_keywords": ["prompt caching", "Anthropic", "Claude", "cache_control", "ephemeral", "tokens"],
+    "category": "ai",
+    "difficulty": "medium"
+  },
+  {
+    "id": "q010",
+    "question": "How do I configure Prometheus to scrape metrics from a Python service?",
+    "expected_answer": "Expose metrics at /metrics using prometheus_client library. Start an HTTP server with start_http_server() or use the ASGI middleware. In prometheus.yml, add a scrape_config job with the target host:port. Metrics are exported in the OpenMetrics text format.",
+    "relevant_keywords": ["Prometheus", "metrics", "scrape", "prometheus_client", "prometheus.yml"],
+    "category": "monitoring",
+    "difficulty": "easy"
+  },
+  {
+    "id": "q011",
+    "question": "What is the difference between synchronous and asynchronous Redis clients in Python?",
+    "expected_answer": "The synchronous redis-py client blocks the event loop on each call. redis.asyncio (or aioredis) uses asyncio and non-blocking I/O, allowing concurrent requests without blocking. For FastAPI and other async frameworks, always use the async client.",
+    "relevant_keywords": ["Redis", "asyncio", "aioredis", "redis.asyncio", "async", "Python"],
+    "category": "backend",
+    "difficulty": "easy"
+  },
+  {
+    "id": "q012",
+    "question": "How does Cohere's rerank endpoint improve RAG accuracy?",
+    "expected_answer": "Cohere Rerank uses a cross-encoder model trained specifically for relevance scoring. Unlike bi-encoder retrieval (which scores query and document independently), the cross-encoder sees both together, producing more accurate relevance scores. It reduces the context window by filtering 20 retrieved chunks to 3-5 truly relevant ones.",
+    "relevant_keywords": ["Cohere", "rerank", "cross-encoder", "bi-encoder", "RAG", "relevance"],
+    "category": "ai",
+    "difficulty": "medium"
+  },
+  {
+    "id": "q013",
+    "question": "What Docker best practices reduce image size for Python applications?",
+    "expected_answer": "Use python:3.12-slim as base image. Use multi-stage builds to separate build and runtime stages. Copy only requirements.txt first and install dependencies before copying code (layer caching). Remove __pycache__ and .pyc files. Run as non-root user. Use .dockerignore to exclude unnecessary files.",
+    "relevant_keywords": ["Docker", "multi-stage", "python:3.12-slim", "non-root", "layer caching"],
+    "category": "infrastructure",
+    "difficulty": "easy"
+  },
+  {
+    "id": "q014",
+    "question": "How do I implement semantic caching with cosine similarity in Redis?",
+    "expected_answer": "Store query embeddings as JSON blobs keyed by a hash. On each request, retrieve all cached embeddings and compute cosine similarity with the new query embedding. If any score exceeds a threshold (e.g., 0.97), return the cached response. Use TTL to expire stale entries. For scale, use FAISS or Redis Vector Search for approximate lookup.",
+    "relevant_keywords": ["semantic cache", "cosine similarity", "Redis", "embedding", "TTL", "threshold"],
+    "category": "backend",
+    "difficulty": "hard"
+  },
+  {
+    "id": "q015",
+    "question": "What are the key differences between LangChain and LangGraph?",
+    "expected_answer": "LangChain provides composable primitives for LLM workflows (chains, retrievers, tools). LangGraph builds on LangChain to define stateful multi-step agent workflows as directed graphs with explicit state management, conditional edges, and cycle support for iterative reasoning. LangGraph is better for complex agents; LangChain for simpler pipelines.",
+    "relevant_keywords": ["LangChain", "LangGraph", "StateGraph", "agent", "stateful", "chains"],
+    "category": "ai",
+    "difficulty": "medium"
+  },
+  {
+    "id": "q016",
+    "question": "How do I set up auto-scaling for ECS Fargate tasks based on CPU utilization?",
+    "expected_answer": "Configure Application Auto Scaling on the ECS service. Create a scaling policy of type TargetTrackingScaling with predefined metric ECSServiceAverageCPUUtilization and target value (e.g., 70%). Set min and max capacity on the scalable target. ECS will automatically add or remove tasks to maintain target CPU.",
+    "relevant_keywords": ["ECS", "auto-scaling", "Fargate", "CPU utilization", "TargetTracking", "scaling policy"],
+    "category": "infrastructure",
+    "difficulty": "medium"
+  },
+  {
+    "id": "q017",
+    "question": "How do I use Pydantic v2 validators to validate request fields?",
+    "expected_answer": "Use @field_validator decorator with @classmethod for field-level validation. Return the validated value or raise ValueError. For cross-field validation use @model_validator. Pydantic v2 validators are strict by default and run after type coercion. Use Field(min_length, max_length, ge, le) for simple constraints without a custom validator.",
+    "relevant_keywords": ["Pydantic", "field_validator", "model_validator", "validation", "FastAPI"],
+    "category": "backend",
+    "difficulty": "easy"
+  },
+  {
+    "id": "q018",
+    "question": "What is the Brave Search API and how do I use it for web search?",
+    "expected_answer": "Brave Search API is a privacy-focused REST API for web search results. Send GET requests to https://api.search.brave.com/res/v1/web/search with X-Subscription-Token header and q query parameter. Returns JSON with web.results array containing title, url, and description for each result. Free tier allows 2000 queries/month.",
+    "relevant_keywords": ["Brave Search", "API", "web search", "REST", "X-Subscription-Token"],
+    "category": "backend",
+    "difficulty": "easy"
+  },
+  {
+    "id": "q019",
+    "question": "What is p95 latency and why does it matter more than average latency?",
+    "expected_answer": "p95 latency is the 95th percentile of response times — 95% of requests complete faster than this value. It matters because averages hide outliers; a slow 5% of requests directly impacts user experience. SLOs typically target p95 or p99 rather than mean. Track with Prometheus histograms and alert when p95 exceeds thresholds.",
+    "relevant_keywords": ["p95", "latency", "percentile", "SLO", "Prometheus histogram", "outliers"],
+    "category": "monitoring",
+    "difficulty": "easy"
+  },
+  {
+    "id": "q020",
+    "question": "How do I structure a multi-service Python project with shared modules?",
+    "expected_answer": "Organize shared code into a top-level package (e.g., services/) with __init__.py files. Each service imports from the shared package using absolute imports. Use a single pyproject.toml or setup.py at the root. Configure PYTHONPATH or install as an editable package. For larger projects, consider a monorepo with separate packages.",
+    "relevant_keywords": ["Python", "package structure", "shared modules", "__init__.py", "imports", "monorepo"],
+    "category": "backend",
+    "difficulty": "easy"
+  }
+]

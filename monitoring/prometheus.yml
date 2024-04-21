@@ -1,0 +1,64 @@
+# =============================================================================
+# Prometheus scrape configuration for Pythia
+# =============================================================================
+
+global:
+  scrape_interval: 15s        # Default scrape interval
+  evaluation_interval: 15s    # Evaluate rules every 15 seconds
+  scrape_timeout: 10s         # Timeout per scrape
+  external_labels:
+    environment: "production"
+    service: "pythia"
+
+# Alertmanager configuration (optional)
+# alerting:
+#   alertmanagers:
+#     - static_configs:
+#         - targets: ['alertmanager:9093']
+
+# Rule files (optional)
+# rule_files:
+#   - "alerts/*.yml"
+
+# ---------------------------------------------------------------------------
+# Scrape configurations
+# ---------------------------------------------------------------------------
+scrape_configs:
+
+  # Prometheus self-monitoring
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+    metrics_path: /metrics
+
+  # Pythia API metrics
+  - job_name: "pythia-api"
+    static_configs:
+      - targets: ["pythia-api:8000"]
+    metrics_path: /metrics
+    scrape_interval: 15s
+    scrape_timeout: 10s
+    honor_labels: true
+    params: {}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+      - target_label: service
+        replacement: "pythia-api"
+
+  # Redis metrics (via redis_exporter if deployed)
+  # - job_name: "redis"
+  #   static_configs:
+  #     - targets: ["redis-exporter:9121"]
+  #   metrics_path: /metrics
+  #   relabel_configs:
+  #     - source_labels: [__address__]
+  #       target_label: instance
+  #     - target_label: service
+  #       replacement: "redis"
+
+  # Node exporter for host metrics (if deployed)
+  # - job_name: "node"
+  #   static_configs:
+  #     - targets: ["node-exporter:9100"]
+  #   metrics_path: /metrics
