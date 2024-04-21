@@ -4,45 +4,75 @@ A scalable Python backend that uses LangGraph to orchestrate a multi-step AI age
 
 ## Architecture
 
+```mermaid
+flowchart TB
+    client["Client<br/>POST /search"]
+
+    subgraph gw["api/ (FastAPI)"]
+        mw["middleware.py<br/>API key auth, token-bucket rate limit,<br/>CORS, LangFuse trace injection"]
+        routes["routes.py search handler"]
+        metrics["Prometheus metrics<br/>/metrics"]
+    end
+
+    cache["SemanticCache (Redis)<br/>embed the query, cosine match against<br/>cached entries, TTL-bounded"]
+
+    subgraph agent["services/agent (LangGraph StateGraph)"]
+        retrieve["retrieve_node"]
+        reason["reason_node<br/>Claude call, parses &lt;tool_call&gt; blocks"]
+        tool["tool_node<br/>dispatch_tool over the MCP tool set"]
+        synth["synthesize_node<br/>writes final_answer"]
+    end
+
+    subgraph ret["services/retrieval"]
+        pine["PineconeRetriever<br/>top_k vector search in a namespace"]
+        rr["CohereReranker"]
+    end
+
+    subgraph ing["services/ingest (offline)"]
+        chunk["chunker.py"]
+        emb["embedder.py<br/>batched embeddings"]
+        up["uploader.py<br/>ensure_index_exists, upsert_batch"]
+        pipe["pipeline.py CLI"]
+    end
+
+    lf["LangFuse<br/>traces and eval scores"]
+    ev["eval/bench.py + eval/metrics.py<br/>golden set in eval/dataset.json"]
+
+    client --> mw --> routes
+    routes -->|"use_cache"| cache
+    cache -->|"hit: return cached answer"| client
+    routes -->|"miss"| retrieve
+    retrieve --> pine --> rr --> reason
+    reason -->|"should_use_tool"| tool
+    tool --> reason
+    reason -->|"ready to answer"| synth
+    synth --> routes
+    routes -->|"store answer under the query embedding"| cache
+    routes --> client
+    pipe --> chunk --> emb --> up --> pine
+    routes -.-> metrics
+    agent -.-> lf
+    ev --> routes
 ```
-Client
-  │  POST /search
-  ▼
-┌──────────────────────────────────────────────────────┐
-│                 FastAPI Gateway                       │
-│     API key auth · token-bucket rate limit · CORS    │
-│     LangFuse trace injection · Prometheus metrics    │
-└─────────────────────┬────────────────────────────────┘
-                      │
-              ┌───────▼────────────────┐
-              │  Semantic Cache        │  ← Redis (cosine sim ≥ 0.97, TTL 300s)
-              │  (query embedding →    │
-              │   cached response)     │
-              └───────┬────────────────┘
-                      │ cache miss
-              ┌───────▼────────────────────────────┐
-              │        LangGraph Agent Graph        │
-              │                                     │
-              │  ┌─────────┐    embed + search      │
-              │  │ Retrieve │◄──────────────────────┼── Pinecone (500k chunks)
-              │  └────┬────┘    Cohere rerank        │
-              │       │                             │
-              │  ┌────▼──────┐                      │
-              │  │  Reason   │◄─────────────────────┼── Claude claude-sonnet-4-6
-              │  └────┬──────┘  (prompt cache)      │
-              │       │                             │
-              │  ┌────▼──────┐  ┌───────────────┐  │
-              │  │  Tool?    │→ │  MCP Tools    │  │
-              │  └────┬──────┘  │  search_web   │  │
-              │       │         │  gen_code     │  │
-              │  ┌────▼──────┐  │  api_ref      │  │
-              │  │Synthesize │  │  summarize    │  │
-              │  └───────────┘  └───────────────┘  │
-              └───────┬─────────────────────────────┘
-                      │
-              ┌───────▼────────┐
-              │   LangFuse     │  ← traces, evals, scores
-              └────────────────┘
+
+### Agent graph
+
+The compiled graph is a singleton built once by `build_graph()`; state flows
+through `AgentState`, and an iteration counter caps the reason/tool cycle.
+
+```mermaid
+stateDiagram-v2
+    [*] --> retrieve: START, AgentState with query, namespace, top_k, trace_id
+    retrieve --> reason: retrieved_chunks after Pinecone search and rerank
+    reason --> tool: should_use_tool returns tool
+    tool --> reason: tool_results appended, iterations incremented
+    reason --> synthesize: should_use_tool returns synthesize
+    synthesize --> [*]: final_answer
+    note right of tool
+        MAX_ITERATIONS is 5
+        the guard forces synthesize
+        once the cycle count is reached
+    end note
 ```
 
 ## Tech Stack
