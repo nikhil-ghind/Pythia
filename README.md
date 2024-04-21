@@ -242,6 +242,21 @@ The benchmark:
 5. Logs results to LangFuse
 6. Prints a comparison table targeting ≥40% p95 latency reduction
 
+### Metrics (how they are computed)
+
+Defined in `eval/metrics.py`, run by `eval/bench.py`:
+
+| Metric | Definition | Implementation |
+|--------|------------|----------------|
+| Faithfulness | Fraction of answer claims grounded in the retrieved context. | LLM-judge prompt: split answer into atomic claims, classify each as supported / unsupported by `sources`. |
+| Answer relevance | Cosine similarity between the question embedding and an LLM-generated re-question of the answer. | OpenAI `text-embedding-3-small`. |
+| Context precision | Of the chunks used, how many are actually relevant to the question (binary judge per chunk, then mean). | LLM-judge per chunk. |
+| Retrieval Recall@k | For the 20 golden Q&A pairs, fraction whose annotated source URL appears in the top-k Pinecone hits. | Direct ID match against `eval/dataset.json`. |
+| Exact match | Substring match of the gold answer span in the generated answer. | String comparison. |
+| Latency p50 / p95 / p99 | Per-request wall time from API entry to response. | Computed from per-question timings. |
+
+Reported as a markdown table from `eval/bench.py` and pushed to LangFuse as a dataset run.
+
 ## AWS Deployment
 
 ### Push to ECR and deploy to ECS
